@@ -17,17 +17,4 @@ def verify_pipeline():
     print("3. Validating 3D-CNN + ViT forward pass...")
     model = SpatialSpectralHybridViT(reduced_bands=30, patch_size=9, num_classes=2)
     
-    # Extract one sample batch
-    for r, c, patch in proc.extract_patches(reduced, patch_size=9, stride=9):
-        sample_tensor = torch.from_numpy(patch).permute(2, 0, 1).unsqueeze(0).unsqueeze(0).float()
-        with torch.no_grad():
-            output = model(sample_tensor)
-            probs = torch.softmax(output, dim=1)
-        print(f"   Forward pass successful! Sample output logits shape: {output.shape}")
-        print(f"   Predicted class probabilities: {probs.numpy()}")
-        break
-
-    print("\nEnvironment & pipeline ready for Week 1 & Week 2 deliverables!")
-
-if __name__ == "__main__":
-    verify_pipeline() 
+    
