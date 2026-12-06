@@ -30,4 +30,4 @@ def verify_pipeline():
     print("\nEnvironment & pipeline ready for Week 1 & Week 2 deliverables!")
 
 if __name__ == "__main__":
-    verify_pipeline() 
+    verify_pipeline()
