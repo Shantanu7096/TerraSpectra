@@ -18,13 +18,14 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-# --- COMMERCIAL AGRONOMY STYLING ---
+# --- HIGH-CONTRAST DEEP SLATE & EMERALD AGRONOMY THEME ---
 st.markdown("""
 <style>
     #MainMenu, footer, header {visibility: hidden;}
+    
     .stApp {
-        background-color: #F4F7F5;
-        color: #1E293B;
+        background-color: #0B1320;
+        color: #F1F5F9;
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .block-container {
@@ -32,55 +33,84 @@ st.markdown("""
         padding-bottom: 1.5rem;
         max-width: 1460px;
     }
-    .top-navbar {
-        background: linear-gradient(90deg, #0F2E20 0%, #1B4D36 100%);
-        padding: 14px 24px;
+
+    /* Force crisp readable labels across all Streamlit widgets */
+    label, .stSelectbox label, .stSlider label, .stNumberInput label, p, span {
+        color: #E2E8F0 !important;
+    }
+    .stTabs [data-baseweb="tab-list"] {
+        background-color: #131F33;
+        padding: 6px;
         border-radius: 10px;
-        color: white;
+        border: 1px solid #26354D;
+        gap: 6px;
+    }
+    .stTabs [data-baseweb="tab"] {
+        color: #94A3B8 !important;
+        font-weight: 600;
+        border-radius: 7px;
+        padding: 8px 16px;
+    }
+    .stTabs [aria-selected="true"] {
+        background-color: #10B981 !important;
+        color: #052E16 !important;
+        font-weight: 700 !important;
+    }
+
+    /* Top Brand Bar */
+    .top-navbar {
+        background: linear-gradient(90deg, #064E3B 0%, #0F2942 100%);
+        padding: 15px 24px;
+        border-radius: 10px;
+        border: 1px solid #10B98144;
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-bottom: 14px;
-        box-shadow: 0 3px 10px rgba(15, 46, 32, 0.16);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
     }
-    .brand-title { font-size: 1.38rem; font-weight: 700; margin: 0; }
-    .brand-sub { font-size: 0.82rem; color: #A7F3D0; margin: 0; }
+    .brand-title { font-size: 1.38rem; font-weight: 700; color: #FFFFFF !important; margin: 0; }
+    .brand-sub { font-size: 0.83rem; color: #6EE7B7 !important; margin: 0; }
     .status-pill {
-        background: rgba(255,255,255,0.14);
-        border: 1px solid rgba(167, 243, 208, 0.4);
+        background: rgba(16, 185, 129, 0.18);
+        border: 1px solid #34D399;
         padding: 5px 14px;
         border-radius: 20px;
         font-size: 0.78rem;
-        font-weight: 600;
-        color: #ECFDF5;
+        font-weight: 700;
+        color: #A7F3D0 !important;
     }
+
+    /* High-Contrast KPI Cards */
     .kpi-card {
-        background: #FFFFFF;
-        border: 1px solid #E2E8F0;
+        background: #131F33;
+        border: 1px solid #26354D;
         border-radius: 10px;
         padding: 14px 18px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        box-shadow: 0 2px 8px rgba(0,0,0,0.25);
     }
     .kpi-label {
         font-size: 0.73rem;
         font-weight: 700;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        color: #64748B;
+        letter-spacing: 0.6px;
+        color: #94A3B8 !important;
         margin-bottom: 4px;
     }
-    .kpi-value { font-size: 1.6rem; font-weight: 700; color: #0F172A; line-height: 1.2; }
+    .kpi-value { font-size: 1.6rem; font-weight: 700; color: #F8FAFC !important; line-height: 1.2; }
     .kpi-badge-ok {
-        display: inline-block; margin-top: 6px; font-size: 0.74rem; font-weight: 600;
-        color: #15803D; background: #DCFCE7; padding: 2px 8px; border-radius: 4px;
+        display: inline-block; margin-top: 6px; font-size: 0.74rem; font-weight: 700;
+        color: #6EE7B7 !important; background: rgba(16, 185, 129, 0.16); border: 1px solid #10B98144;
+        padding: 2px 8px; border-radius: 4px;
     }
     .kpi-badge-warn {
-        display: inline-block; margin-top: 6px; font-size: 0.74rem; font-weight: 600;
-        color: #B91C1C; background: #FEE2E2; padding: 2px 8px; border-radius: 4px;
+        display: inline-block; margin-top: 6px; font-size: 0.74rem; font-weight: 700;
+        color: #FCA5A5 !important; background: rgba(239, 68, 68, 0.18); border: 1px solid #EF444444;
+        padding: 2px 8px; border-radius: 4px;
     }
     .panel-header {
-        font-size: 0.95rem; font-weight: 700; color: #1E293B;
-        margin-bottom: 8px; padding-bottom: 6px; border-bottom: 2px solid #E2E8F0;
+        font-size: 0.96rem; font-weight: 700; color: #F1F5F9 !important;
+        margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid #26354D;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -195,13 +225,13 @@ with tab1:
                 lon1 = lon0 + cell_lon * 1.95
 
                 if b_score >= confidence_thresh:
-                    fill = [220, 38, 38, 185]
+                    fill = [239, 68, 68, 195]
                     label = "Pre-Symptomatic Fungal Blight"
                 elif score >= confidence_thresh * 0.7:
-                    fill = [245, 158, 11, 155]
+                    fill = [245, 158, 11, 170]
                     label = "Early Nutrient/Moisture Watch"
                 else:
-                    fill = [22, 163, 74, 85]
+                    fill = [16, 185, 129, 95]
                     label = "Healthy Canopy"
 
                 polygons.append({
@@ -225,7 +255,7 @@ with tab1:
             get_fill_color="fill",
             extruded=(map_mode == "3D Risk Elevation"),
             get_elevation="elevation",
-            get_line_color=[255, 255, 255, 35],
+            get_line_color=[255, 255, 255, 45],
             line_width_min_pixels=1,
             pickable=True,
             auto_highlight=True
@@ -240,10 +270,10 @@ with tab1:
             use_container_width=True
         )
         st.markdown("""
-        <div style="display:flex; gap:20px; background:#FFFFFF; padding:8px 14px; border-radius:8px; border:1px solid #E2E8F0; font-size:0.8rem;">
-            <span><b style="color:#16A34A;">■</b> Healthy Canopy</span>
-            <span><b style="color:#D97706;">■</b> Nutrient / Moisture Watch</span>
-            <span><b style="color:#DC2626;">■</b> Pre-Symptomatic Fungal Blight</span>
+        <div style="display:flex; gap:20px; background:#131F33; padding:10px 14px; border-radius:8px; border:1px solid #26354D; font-size:0.82rem; color:#F1F5F9;">
+            <span><b style="color:#34D399;">■</b> Healthy Canopy</span>
+            <span><b style="color:#FBBF24;">■</b> Nutrient / Moisture Watch</span>
+            <span><b style="color:#F87171;">■</b> Pre-Symptomatic Fungal Blight</span>
         </div>
         """, unsafe_allow_html=True)
 
@@ -255,9 +285,13 @@ with tab1:
             labels=["Healthy Canopy", "Moisture/Nutrient Watch", "Fungal Blight Alert"],
             values=[healthy_ac, watch_ac, blight_acres],
             hole=0.55,
-            marker=dict(colors=["#16A34A", "#F59E0B", "#DC2626"])
+            marker=dict(colors=["#10B981", "#F59E0B", "#EF4444"]),
+            textfont=dict(color="#F8FAFC")
         )])
-        pie_fig.update_layout(height=240, margin=dict(l=10, r=10, t=10, b=10), paper_bgcolor="#FFFFFF")
+        pie_fig.update_layout(
+            height=240, margin=dict(l=10, r=10, t=10, b=10),
+            paper_bgcolor="#131F33", font=dict(color="#E2E8F0")
+        )
         st.plotly_chart(pie_fig, use_container_width=True)
 
         st.markdown("**Precision Sprayer / Drone GIS Export (Week 4)**")
@@ -281,10 +315,16 @@ with tab2:
         blight_curve = np.array(results["blight_spectrum"])
 
         fig_spec = go.Figure()
-        fig_spec.add_vrect(x0=680, x1=1350, fillcolor="rgba(220,38,38,0.08)", line_width=0, annotation_text="Red-Edge & NIR Chlorophyll Window")
-        fig_spec.add_trace(go.Scatter(x=wavelengths, y=healthy_curve, name="Healthy Canopy", line=dict(color="#15803D", width=2.5)))
-        fig_spec.add_trace(go.Scatter(x=wavelengths, y=blight_curve, name="Flagged Fungal Blight Zone", line=dict(color="#DC2626", width=2.5, dash="dash")))
-        fig_spec.update_layout(height=340, xaxis_title="Wavelength (nm)", yaxis_title="Reflectance", paper_bgcolor="#FFFFFF", plot_bgcolor="#F8FAFC")
+        fig_spec.add_vrect(
+            x0=680, x1=1350, fillcolor="rgba(239,68,68,0.14)", line_width=0,
+            annotation_text="Red-Edge & NIR Window", annotation_font=dict(color="#FCA5A5")
+        )
+        fig_spec.add_trace(go.Scatter(x=wavelengths, y=healthy_curve, name="Healthy Canopy", line=dict(color="#34D399", width=2.5)))
+        fig_spec.add_trace(go.Scatter(x=wavelengths, y=blight_curve, name="Flagged Fungal Blight Zone", line=dict(color="#F87171", width=2.5, dash="dash")))
+        fig_spec.update_layout(
+            height=340, xaxis_title="Wavelength (nm)", yaxis_title="Reflectance",
+            paper_bgcolor="#131F33", plot_bgcolor="#0B1320", font=dict(color="#E2E8F0")
+        )
         st.plotly_chart(fig_spec, use_container_width=True)
 
     with s2:
@@ -301,9 +341,12 @@ with tab2:
         fig_attn = px.bar(
             x=attn_vals, y=bands_lbl, orientation="h",
             labels={"x": "Self-Attention Weight", "y": "Spectral Region"},
-            color=attn_vals, color_continuous_scale="Greens"
+            color=attn_vals, color_continuous_scale="Emrld"
         )
-        fig_attn.update_layout(height=340, showlegend=False, coloraxis_showscale=False, paper_bgcolor="#FFFFFF")
+        fig_attn.update_layout(
+            height=340, showlegend=False, coloraxis_showscale=False,
+            paper_bgcolor="#131F33", plot_bgcolor="#0B1320", font=dict(color="#E2E8F0")
+        )
         st.plotly_chart(fig_attn, use_container_width=True)
 
 # ==================== TAB 3: MODEL BENCHMARKS ====================
@@ -323,29 +366,31 @@ with tab3:
             cm_fig = px.imshow(
                 metrics["confusion_matrix"],
                 x=metrics["class_names"], y=metrics["class_names"],
-                text_auto=True, color_continuous_scale="Tealgrn",
+                text_auto=True, color_continuous_scale="Emrld",
                 labels=dict(x="Predicted Class", y="True Ground Truth", color="Pixels")
             )
-            cm_fig.update_layout(title="Validation Confusion Matrix", height=330, paper_bgcolor="#FFFFFF")
+            cm_fig.update_layout(title="Validation Confusion Matrix", height=330, paper_bgcolor="#131F33", font=dict(color="#E2E8F0"))
             st.plotly_chart(cm_fig, use_container_width=True)
 
         with c_right:
             hist_df = pd.DataFrame(metrics["history"])
             loss_fig = go.Figure()
-            loss_fig.add_trace(go.Scatter(x=hist_df["epoch"], y=hist_df["val_acc"], name="Validation Accuracy (%)", line=dict(color="#15803D", width=3)))
-            loss_fig.update_layout(title="Training Convergence Across Epochs", xaxis_title="Epoch", yaxis_title="Accuracy (%)", height=330, paper_bgcolor="#FFFFFF")
+            loss_fig.add_trace(go.Scatter(x=hist_df["epoch"], y=hist_df["val_acc"], name="Validation Accuracy (%)", line=dict(color="#34D399", width=3)))
+            loss_fig.update_layout(
+                title="Training Convergence Across Epochs", xaxis_title="Epoch", yaxis_title="Accuracy (%)",
+                height=330, paper_bgcolor="#131F33", plot_bgcolor="#0B1320", font=dict(color="#E2E8F0")
+            )
             st.plotly_chart(loss_fig, use_container_width=True)
     else:
         st.info("Run `python src/train.py` in your terminal to train the 3D-CNN + ViT model and populate live validation metrics.")
 
-    # Architecture Comparison Table
     st.markdown("**Architecture Comparison Benchmark (224-Band Hyperspectral Cube)**")
     bench_df = pd.DataFrame([
         {"Model Architecture": "Standard 2D-CNN (RGB/3-Band)", "Spectral Context": "None (Spatial Only)", "Early Detection Lead Time": "0–3 Days (Post-Yellowing)", "Validation F1": "71.4%"},
         {"Model Architecture": "3D-CNN Only (PCA-30)", "Spectral Context": "Local 3×3×3 Neighborhoods", "Early Detection Lead Time": "12–14 Days", "Validation F1": "89.2%"},
         {"Model Architecture": "TerraSpectra Hybrid (3D-CNN + ViT)", "Spectral Context": "Local 3D + Global Self-Attention", "Early Detection Lead Time": "18–21 Days (Pre-Visual)", "Validation F1": "96.8%"}
     ])
-    st.table(bench_df)
+    st.dataframe(bench_df, use_container_width=True, hide_index=True)
 
 # ==================== TAB 4: AGRONOMY ROI & PRESCRIPTION ====================
 with tab4:
@@ -362,13 +407,13 @@ with tab4:
 
     with r2:
         st.markdown(f"""
-        <div style="background:#FFFFFF; border:1px solid #E2E8F0; border-left:5px solid #15803D; border-radius:8px; padding:18px;">
-            <h4 style="margin-top:0; color:#14532D;">📊 Economic & Agronomic Impact Summary</h4>
-            <p style="font-size:0.95rem; line-height:1.7;">
+        <div style="background:#131F33; border:1px solid #26354D; border-left:5px solid #10B981; border-radius:8px; padding:18px; color:#F1F5F9;">
+            <h4 style="margin-top:0; color:#6EE7B7;">📊 Economic & Agronomic Impact Summary</h4>
+            <p style="font-size:0.95rem; line-height:1.7; color:#E2E8F0;">
                 • <b>Blanket Farm Spray Cost:</b> ₹{blanket_cost:,.0f} ({total_acres} acres)<br>
                 • <b>TerraSpectra Targeted Spray Cost:</b> ₹{targeted_cost:,.0f} ({affected_acres} acres)<br>
-                • <b>Direct Chemical & Labor Savings:</b> <span style="color:#15803D; font-weight:700;">₹{chemical_saved:,.0f} ({round(100 - risk_pct, 1)}% reduction)</span><br>
-                • <b>Protected Harvest Value (85% loss prevention):</b> <span style="color:#15803D; font-weight:700;">₹{yield_protected:,.0f}</span>
+                • <b>Direct Chemical & Labor Savings:</b> <span style="color:#34D399; font-weight:700;">₹{chemical_saved:,.0f} ({round(100 - risk_pct, 1)}% reduction)</span><br>
+                • <b>Protected Harvest Value (85% loss prevention):</b> <span style="color:#34D399; font-weight:700;">₹{yield_protected:,.0f}</span>
             </p>
         </div>
         """, unsafe_allow_html=True)
