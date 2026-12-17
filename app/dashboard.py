@@ -199,12 +199,14 @@ with k5:
 st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
 # --- 4-TAB COMMERCIAL WORKSPACE ---
-tab1, tab2, tab3, tab4 = st.tabs([
+tab1, tab2, tab3, tab4, tab5 = st.tabs([
     "🛰️ GIS Field Map & Spray Export",
     "🔬 Spectral & ViT Attention Lab",
     "🧠 Model Benchmarks & Confusion Matrix",
-    "💰 Agronomy ROI & Drone Prescription"
+    "💰 Agronomy ROI & Drone Prescription",
+    "📷 Leaf Image Diagnostics (CV Lab)"
 ])
+
 
 BASE_LAT, BASE_LON = 16.7050, 74.2433
 
@@ -436,3 +438,56 @@ with tab4:
             mime="text/csv",
             use_container_width=True
         )
+# ==================== TAB 5: LEAF IMAGE PROCESSING DIAGNOSTICS ====================
+with tab5:
+    st.markdown('<div class="panel-header">Ground-Truth Leaf Computer Vision Studio (OpenCV HSV & Contour Analysis)</div>', unsafe_allow_html=True)
+    from PIL import Image
+    from src.image_diagnostics import analyze_leaf_image, generate_sample_leaf
+
+    col_ctrl, col_out = st.columns([1.0, 2.2], gap="medium")
+    with col_ctrl:
+        input_mode = st.radio(
+            "Select Leaf Input Source",
+            ["Try Built-in Demo Leaf", "Upload Real Leaf Photo (JPG/PNG)"]
+        )
+        rgb_leaf = None
+        if input_mode == "Upload Real Leaf Photo (JPG/PNG)":
+            uploaded = st.file_uploader("Upload a close-up crop leaf photo", type=["jpg", "jpeg", "png"])
+            if uploaded is not None:
+                rgb_leaf = np.array(Image.open(uploaded).convert("RGB"))
+            else:
+                st.info("Upload a leaf photo above or switch to the demo sample.")
+        else:
+            sample_choice = st.selectbox(
+                "Choose Demo Condition",
+                ["Fungal Blight", "Chlorosis (Nutrient Stress)", "Healthy Leaf"]
+            )
+            rgb_leaf = generate_sample_leaf(sample_choice)
+
+    if rgb_leaf is not None:
+        cv_res = analyze_leaf_image(rgb_leaf)
+
+        with col_out:
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("Affected Leaf Area", f"{cv_res['affected_pct']}%")
+            m2.metric("Healthy Canopy", f"{cv_res['healthy_pct']}%")
+            m3.metric("Detected Lesions", f"{cv_res['lesion_count']} spots")
+            m4.metric("Severity Grade", cv_res["severity"])
+
+            st.markdown(f"""
+            <div style="background:#131F33; border:1px solid #26354D; border-left:5px solid {'#EF4444' if cv_res['affected_pct']>=5 else '#10B981'}; border-radius:8px; padding:12px 16px; margin-bottom:12px;">
+                <b style="color:#F8FAFC;">Diagnosis:</b> <span style="color:#FCA5A5;">{cv_res['diagnosis']}</span><br>
+                <b style="color:#F8FAFC;">Recommended Action:</b> <span style="color:#E2E8F0;">{cv_res['action']}</span>
+            </div>
+            """, unsafe_allow_html=True)
+
+            # 4-Panel Computer Vision Pipeline Breakdown
+            v1, v2, v3, v4 = st.columns(4)
+            with v1:
+                st.image(cv_res["original"], caption="1. Original RGB", use_container_width=True)
+            with v2:
+                st.image(cv_res["segmentation"], caption="2. HSV Segmentation (Red=Stress)", use_container_width=True)
+            with v3:
+                st.image(cv_res["edges"], caption="3. Canny Edge Map", use_container_width=True)
+            with v4:
+                st.image(cv_res["annotated"], caption="4. Detected Lesion Contours", use_container_width=True)
