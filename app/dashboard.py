@@ -134,7 +134,17 @@ st.markdown(f"""
 c1, c2, c3, c4, c5 = st.columns([2.0, 2.2, 1.6, 1.3, 1.3])
 with c1:
     sector = st.selectbox("Farm Sector", ["Block A-04: North Irrigated Plot", "Block B-09: East Valley Orchard"])
-    target_file = "mock_hyperspectral.h5"
+    sector_files = {
+    "Block A-04: North Irrigated Plot": ("mock_hyperspectral.h5", 42),
+    "Block B-09: East Valley Orchard": ("mock_sector_b.h5", 99),
+}
+target_file, sector_seed = sector_files[sector]
+if not os.path.exists(target_file):
+    from src.pipeline import HyperspectralCubeProcessor
+    HyperspectralCubeProcessor().generate_synthetic_cube(
+        height=128, width=128, bands=224, save_path=target_file, seed=sector_seed
+    )
+
 with c2:
     timeline_week = st.select_slider(
         "Outbreak Progression Timeline",
@@ -159,12 +169,21 @@ def execute_scan(file_path: str):
     from api.app import predict_raster, PredictionRequest
     return predict_raster(PredictionRequest(file_path=file_path, stride=4, patch_size=9))
 
-if run_scan or "results" not in st.session_state:
-    if not os.path.exists(target_file):
-        from src.pipeline import HyperspectralCubeProcessor
-        HyperspectralCubeProcessor().generate_synthetic_cube(height=128, width=128, bands=224, save_path=target_file)
-    with st.spinner("Tiling 224-band cube & executing 3D-CNN + ViT inference..."):
+if run_scan or "results" not in st.session_state or st.session_state.get("last_sector") != sector:
+    with st.spinner(f"Scanning {sector}..."):
         st.session_state["results"] = execute_scan(target_file)
+        st.session_state["last_sector"] = sector
+        from src.db import log_scan
+        res_tmp = st.session_state["results"]
+        log_scan(
+            scan_type="Satellite Hyperspectral",
+            sector=sector,
+            affected_pct=res_tmp["risk_percentage"],
+            affected_acres=res_tmp["predicted_affected_acres"],
+            severity="High Alert" if res_tmp["risk_percentage"] >= 10 else "Watch",
+            notes=f"NDRE={res_tmp['indices_summary']['mean_ndre']}"
+        )
+
 
 results = st.session_state["results"]
 base_risk = np.array(results["risk_grid"])
@@ -202,12 +221,13 @@ with k5:
 st.markdown("<div style='height: 10px;'></div>", unsafe_allow_html=True)
 
 # --- 4-TAB COMMERCIAL WORKSPACE ---
-tab1, tab2, tab3, tab4, tab5 = st.tabs([
+tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
     "🛰️ GIS Field Map & Spray Export",
     "🔬 Spectral & ViT Attention Lab",
     "🧠 Model Benchmarks & Confusion Matrix",
     "💰 Agronomy ROI & Drone Prescription",
-    "📷 Leaf Image Diagnostics (CV Lab)"
+    "📷 Leaf Image Diagnostics (CV Lab)",
+    "🌦️ Weather Forecast & Audit Log"
 ])
 
 
@@ -441,6 +461,26 @@ with tab4:
             mime="text/csv",
             use_container_width=True
         )
+        from src.pdf_report import generate_pdf_report
+        pdf_bytes = generate_pdf_report(
+            sector=sector,
+            total_acres=total_acres,
+            blight_acres=blight_acres,
+            affected_acres=affected_acres,
+            risk_pct=risk_pct,
+            indices=results["indices_summary"],
+            chemical_saved=chemical_saved,
+            yield_protected=yield_protected,
+            cv_summary=st.session_state.get("last_cv_summary"),
+        )
+        st.download_button(
+            label="📑 Download 1-Page PDF Agronomy Report",
+            data=pdf_bytes,
+            file_name="terraspectra_inspection_report.pdf",
+            mime="application/pdf",
+            use_container_width=True
+        )
+
 # ==================== TAB 5: LEAF IMAGE PROCESSING DIAGNOSTICS ====================
 with tab5:
     st.markdown('<div class="panel-header">Ground-Truth Leaf Computer Vision Studio (OpenCV HSV & Contour Analysis)</div>', unsafe_allow_html=True)
@@ -469,6 +509,19 @@ with tab5:
 
     if rgb_leaf is not None:
         cv_res = analyze_leaf_image(rgb_leaf)
+        st.session_state["last_cv_summary"] = cv_res
+        if st.button("💾 Save Leaf Scan to Audit Log"):
+            from src.db import log_scan
+            log_scan(
+                scan_type="Leaf Image CV",
+                sector=sector,
+                affected_pct=cv_res["affected_pct"],
+                affected_acres=0.0,
+                severity=cv_res["severity"],
+                notes=f"{cv_res['lesion_count']} lesions detected"
+            )
+            st.success("Saved to SQLite Audit Log!")
+
 
         with col_out:
             sev_color = "#FCA5A5" if cv_res["affected_pct"] >= 5 else "#6EE7B7"
@@ -523,3 +576,35 @@ with tab5:
                 st.image(cv_res["edges"], caption="3. Canny Edge Map", use_container_width=True)
             with v4:
                 st.image(cv_res["annotated"], caption="4. Detected Lesion Contours", use_container_width=True)
+
+# ==================== TAB 6: WEATHER OUTBREAK FORECAST & SQLITE AUDIT LOG ====================
+with tab6:
+    w_col, log_col = st.columns([1.15, 1.0], gap="medium")
+
+    with w_col:
+        st.markdown('<div class="panel-header">7-Day Fungal Blight Weather Risk Forecast</div>', unsafe_allow_html=True)
+        from src.weather import fetch_fungal_weather_forecast
+        wx = fetch_fungal_weather_forecast(BASE_LAT, BASE_LON)
+        wx_df = pd.DataFrame(wx["days"])
+
+        st.caption(f"Source: {wx['source']}  |  Coordinates: {BASE_LAT:.4f}° N, {BASE_LON:.4f}° E")
+        wx_fig = px.bar(
+            wx_df, x="Date", y="Fungal Risk Score", color="Alert Level",
+            color_discrete_map={"High": "#EF4444", "Moderate": "#F59E0B", "Low": "#10B981"},
+            range_y=[0, 105]
+        )
+        wx_fig.update_layout(
+            height=260, margin=dict(l=10, r=10, t=10, b=10),
+            paper_bgcolor="#131F33", plot_bgcolor="#0B1320", font=dict(color="#E2E8F0")
+        )
+        st.plotly_chart(wx_fig, use_container_width=True)
+        st.dataframe(wx_df, use_container_width=True, hide_index=True)
+
+    with log_col:
+        st.markdown('<div class="panel-header">SQLite Field Scan & Audit History</div>', unsafe_allow_html=True)
+        from src.db import fetch_scan_logs
+        logs = fetch_scan_logs(limit=25)
+        if logs:
+            st.dataframe(pd.DataFrame(logs), use_container_width=True, hide_index=True)
+        else:
+            st.info("No scans logged yet. Run a satellite scan or save a leaf CV scan to populate history.")
