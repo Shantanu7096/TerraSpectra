@@ -29,10 +29,13 @@ st.markdown("""
         font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
     .block-container {
-        padding-top: 1rem;
-        padding-bottom: 1.5rem;
-        max-width: 1460px;
+        padding-top: 0.75rem;
+        padding-bottom: 1rem;
+        padding-left: 1.5rem;
+        padding-right: 1.5rem;
+        max-width: 100%;
     }
+
 
     /* Force crisp readable labels across all Streamlit widgets */
     label, .stSelectbox label, .stSlider label, .stNumberInput label, p, span {
@@ -468,11 +471,40 @@ with tab5:
         cv_res = analyze_leaf_image(rgb_leaf)
 
         with col_out:
-            m1, m2, m3, m4 = st.columns(4)
-            m1.metric("Affected Leaf Area", f"{cv_res['affected_pct']}%")
-            m2.metric("Healthy Canopy", f"{cv_res['healthy_pct']}%")
-            m3.metric("Detected Lesions", f"{cv_res['lesion_count']} spots")
-            m4.metric("Severity Grade", cv_res["severity"])
+            sev_color = "#FCA5A5" if cv_res["affected_pct"] >= 5 else "#6EE7B7"
+            sev_bg = "rgba(239, 68, 68, 0.16)" if cv_res["affected_pct"] >= 5 else "rgba(16, 185, 129, 0.16)"
+
+            m1, m2, m3, m4 = st.columns([1, 1, 1, 1.35])
+            with m1:
+                st.markdown(f"""
+                <div class="kpi-card" style="padding:10px 14px;">
+                    <div class="kpi-label">Affected Leaf Area</div>
+                    <div class="kpi-value" style="font-size:1.35rem;">{cv_res['affected_pct']}%</div>
+                </div>
+                """, unsafe_allow_html=True)
+            with m2:
+                st.markdown(f"""
+                <div class="kpi-card" style="padding:10px 14px;">
+                    <div class="kpi-label">Healthy Canopy</div>
+                    <div class="kpi-value" style="font-size:1.35rem;">{cv_res['healthy_pct']}%</div>
+                </div>
+                """, unsafe_allow_html=True)
+            with m3:
+                st.markdown(f"""
+                <div class="kpi-card" style="padding:10px 14px;">
+                    <div class="kpi-label">Detected Lesions</div>
+                    <div class="kpi-value" style="font-size:1.35rem;">{cv_res['lesion_count']} spots</div>
+                </div>
+                """, unsafe_allow_html=True)
+            with m4:
+                st.markdown(f"""
+                <div class="kpi-card" style="padding:10px 14px; background:{sev_bg}; border-color:{sev_color}55;">
+                    <div class="kpi-label">Severity Grade</div>
+                    <div class="kpi-value" style="font-size:1.2rem; color:{sev_color} !important; white-space:normal;">{cv_res['severity']}</div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            st.markdown("<div style='height:8px;'></div>", unsafe_allow_html=True)
 
             st.markdown(f"""
             <div style="background:#131F33; border:1px solid #26354D; border-left:5px solid {'#EF4444' if cv_res['affected_pct']>=5 else '#10B981'}; border-radius:8px; padding:12px 16px; margin-bottom:12px;">
